@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة الرياضيات الممتعة - الصف الثاني</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap');
+
+        :root {
+            --primary-color: #e67e22; /* لون برتقالي جذاب للرياضيات */
+            --secondary-color: #2980b9; /* لون أزرق */
+            --accent-color: #f1c40f;
+            --bg-color: #fffaf0;
+            --text-color: #2d3436;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        #game-container {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            border: 8px solid var(--primary-color);
+        }
+
+        .header {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .store-rights {
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .btn-home-small {
+            background: #eee;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        .btn-home-small:hover {
+            background: #ddd;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #eee;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-box {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 25px;
+            min-height: 80px;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #eee;
+            border-radius: 15px;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        .option-btn:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+            background: #fff5e6;
+        }
+
+        .option-btn.correct {
+            background-color: #d1f7e8;
+            border-color: #27ae60;
+            color: #27ae60;
+        }
+
+        .option-btn.wrong {
+            background-color: #ffdada;
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .score-box {
+            margin-top: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .start-screen, .end-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .btn-main {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 900;
+            box-shadow: 0 5px 15px rgba(230,126,34,0.4);
+            transition: 0.3s;
+            margin: 10px;
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            transition: 0.3s;
+            margin: 10px;
+        }
+
+        .btn-main:hover, .btn-secondary:hover {
+            transform: scale(1.05);
+        }
+
+        .character {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            margin-top: 20px;
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 500px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-box { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <!-- شاشة البداية -->
+        <div id="start-screen" class="start-screen">
+            <div class="character">🧮</div>
+            <h1>بطل الرياضيات الصغير</h1>
+            <p>هل أنت ذكي في الحساب؟ هيا نختبر الـ 50 سؤالاً!</p>
+            <p class="store-rights">جميع الحقوق محفوظة لمتجر نقرة</p>
+            <button class="btn-main" onclick="startGame()">ابدأ التحدي</button>
+        </div>
+
+        <!-- شاشة اللعب -->
+        <div class="header">
+            <div class="header-top">
+                <button class="btn-home-small" onclick="goHome()">🏠 الرئيسية</button>
+                <div class="store-rights">متجر نقرة ✨</div>
+            </div>
+            <div class="progress-bar">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div id="question-counter">المسألة: 1 / 50</div>
+        </div>
+
+        <div id="question-text" class="question-box">جاري التحميل...</div>
+
+        <div id="options-container" class="options-grid">
+            <!-- ستظهر الخيارات هنا -->
+        </div>
+
+        <div class="score-box">
+            النقاط: <span id="current-score">0</span> 🏆
+        </div>
+
+        <!-- شاشة النهاية -->
+        <div id="end-screen" class="end-screen hidden">
+            <div class="character" id="end-emoji">🥇</div>
+            <h2 id="end-title">رائع يا عبقري!</h2>
+            <p id="end-message"></p>
+            <div style="font-size: 1.5rem; margin: 20px 0;">درجتك: <span id="final-score">0</span> من 50</div>
+            
+            <div style="display: flex; flex-direction: column;">
+                <button class="btn-main" onclick="resetGame()">العب مرة أخرى</button>
+                <button class="btn-secondary" onclick="goHome()">الرجوع للرئيسية</button>
+            </div>
+            
+            <footer style="margin-top: 30px;">شكراً لثقتكم بمتجر نقرة</footer>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "ما هو ناتج جمع ٥ + ٥؟", a: ["١٠", "١٢", "٨", "١٥"], correct: 0 },
+            { q: "ما هو الرقم الذي يقع في خانة العشرات في العدد ٤٧؟", a: ["٧", "٤", "٠", "١١"], correct: 1 },
+            { q: "أي إشارة هي الصحيحة؟ ٩ [ ] ٥", a: [">", "<", "=", "+"], correct: 0 },
+            { q: "ما هو ناتج طرح ١٠ - ٤؟", a: ["٥", "٧", "٦", "٤"], correct: 2 },
+            { q: "ما هو العدد التالي للعدد ٣٩؟", a: ["٣٨", "٤٠", "٤١", "٥٠"], correct: 1 },
+            { q: "ما هي القيمة المنزلية للرقم ٨ في العدد ٨٣؟", a: ["٨", "٨٠", "٨٠٠", "٣"], correct: 1 },
+            { q: "العد بالقفز اثنينات: ٢، ٤، ٦، [ ]", a: ["٧", "٨", "٩", "١٠"], correct: 1 },
+            { q: "ما هو ناتج ٧ + ٠؟", a: ["٠", "١", "٧", "٧٠"], correct: 2 },
+            { q: "أي من هذه الأعداد هو عدد (زوجي)؟", a: ["٣", "٥", "٨", "٩"], correct: 2 },
+            { q: "ناتج جمع ٦ + ٧ هو:", a: ["١٢", "١٣", "١٤", "١١"], correct: 1 },
+            { q: "العدد (خمسة وثلاثون) يكتب بالارقام:", a: ["٥٣", "٣٠", "٣٥", "٥٠"], correct: 2 },
+            { q: "ما هو ناتج طرح ٨ - ٨؟", a: ["١", "٨", "٠", "١٦"], correct: 2 },
+            { q: "أي إشارة هي الصحيحة؟ ٢٠ [ ] ٢٠", a: [">", "<", "=", "-"], correct: 2 },
+            { q: "ما هو العدد السابق للعدد ٧٠؟", a: ["٧١", "٦٩", "٦٠", "٥٩"], correct: 1 },
+            { q: "٤ عشرات و ٣ آحاد تساوي العدد:", a: ["٣٤", "٤٣", "٧", "١٢"], correct: 1 },
+            { q: "ما هو ناتج جمع ٩ + ١؟", a: ["١٠", "٩", "١١", "٨"], correct: 0 },
+            { q: "أي من هذه الأعداد هو عدد (فردي)؟", a: ["٢", "٤", "٦", "٧"], correct: 3 },
+            { q: "ما هو ناتج طرح ١٥ - ٥؟", a: ["٥", "١٠", "١٥", "٠"], correct: 1 },
+            { q: "كم عشرة توجد في العدد ٦٠؟", a: ["٦", "٦٠", "١", "٠"], correct: 0 },
+            { q: "العدد الذي يقع بين ٤٨ و ٥٠ هو:", a: ["٤٧", "٤٩", "٥١", "٥٠"], correct: 1 },
+            { q: "ما هو ناتج جمع ٨ + ٨؟", a: ["١٤", "١٥", "١٦", "١٧"], correct: 2 },
+            { q: "ما هو الرقم الذي يقع في خانة الآحاد في العدد ٢٩؟", a: ["٢", "٩", "١١", "٧"], correct: 1 },
+            { q: "أي إشارة هي الصحيحة؟ ١٢ [ ] ١٥", a: [">", "<", "=", "+"], correct: 1 },
+            { q: "ما هو ناتج طرح ١٢ - ٤؟", a: ["٦", "٧", "٨", "٩"], correct: 2 },
+            { q: "ما هو ناتج ٠ + ١٥؟", a: ["٠", "١", "١٥", "٥"], correct: 2 },
+            { q: "العد بالقفز خمسات: ٥، ١٠، ١٥، [ ]", a: ["١٦", "٢٠", "٢٥", "٣٠"], correct: 1 },
+            { q: "العدد (تسعة وتسعون) يكتب بالأرقام:", a: ["٩٠", "٩٩", "١٩", "٩"], correct: 1 },
+            { q: "ما هو ناتج جمع ٤ + ٤ + ٤؟", a: ["١٠", "١١", "١٢", "١٣"], correct: 2 },
+            { q: "ما هو ناتج طرح ٢٠ - ١٠؟", a: ["٥", "١٠", "١٥", "٢٠"], correct: 1 },
+            { q: "العدد ١٠٠ يتكون من كم عشرة؟", a: ["١", "٥", "١٠", "١٠٠"], correct: 2 },
+            { q: "ما هو ضعف العدد ٦؟", a: ["١٠", "١٢", "٦", "٨"], correct: 1 },
+            { q: "ما هو ناتج جمع ١٢ + ٣؟", a: ["١٤", "١٥", "١٦", "١٧"], correct: 1 },
+            { q: "أي من هذه الأعداد هو الأكبر؟", a: ["٤٥", "٥٤", "٣٩", "٤٩"], correct: 1 },
+            { q: "ما هو ناتج طرح ٩ - ٣؟", a: ["٥", "٦", "٧", "٤"], correct: 1 },
+            { q: "ما هو ناتج جمع ١٠ + ٢٠؟", a: ["٣٠", "٢٥", "٤٠", "١٠٠"], correct: 0 },
+            { q: "العدد (ثمانية عشر) يكتب:", a: ["٨٠", "٨", "١٨", "٨١"], correct: 2 },
+            { q: "ما هو نصف العدد ١٠؟", a: ["٢", "٥", "٤", "٦"], correct: 1 },
+            { q: "ما هي القيمة المنزلية للرقم ٥ في العدد ٥٢؟", a: ["٥", "٥٠", "٢", "٠"], correct: 1 },
+            { q: "ما هو ناتج طرح ١١ - ٠؟", a: ["٠", "١", "١١", "١٠"], correct: 2 },
+            { q: "أي إشارة هي الصحيحة؟ ٣٤ [ ] ٤٣", a: [">", "<", "=", "+"], correct: 1 },
+            { q: "ما هو ناتج جمع ٧ + ٧؟", a: ["١٣", "١٤", "١٥", "١٢"], correct: 1 },
+            { q: "ما هو العدد الذي يقل عن ١٠ بمقدار ٢؟", a: ["٩", "٨", "٧", "١٢"], correct: 1 },
+            { q: "ما هو ناتج طرح ١٨ - ٩؟", a: ["٨", "٩", "١٠", "٧"], correct: 1 },
+            { q: "العد بالقفز عشرات: ١٠، ٢٠، ٣٠، [ ]", a: ["٣١", "٣٥", "٤٠", "٥٠"], correct: 2 },
+            { q: "ما هو ناتج جمع ٥ + ٢ + ٣؟", a: ["٨", "٩", "١٠", "١١"], correct: 2 },
+            { q: "أي من هذه الأعداد هو الأصغر؟", a: ["١٢", "٢١", "١٠", "١٥"], correct: 2 },
+            { q: "ما هو ناتج طرح ٧ - ٤؟", a: ["٢", "٣", "٤", "٥"], correct: 1 },
+            { q: "العدد (واحد وعشرون) يكتب:", a: ["١٢", "٢١", "٢٠", "١"], correct: 1 },
+            { q: "ما هو ناتج جمع ١٥ + ٠؟", a: ["٠", "١٥", "١", "٥١"], correct: 1 },
+            { q: "حقوق هذه اللعبة محفوظة لمتجر:", a: ["ألعاب", "نقرة", "الحساب", "الذكاء"], correct: 1 }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let canAnswer = true;
+
+        function startGame() {
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+            loadQuestion();
+        }
+
+        function goHome() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('current-score').innerText = "0";
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('end-screen').classList.add('hidden');
+        }
+
+        function resetGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('current-score').innerText = "0";
+            document.getElementById('end-screen').classList.add('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            canAnswer = true;
+            const q = questions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = q.q;
+            document.getElementById('question-counter').innerText = `المسألة: ${currentQuestionIndex + 1} / 50`;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            q.a.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = option;
+                btn.onclick = () => checkAnswer(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            updateProgress();
+        }
+
+        function checkAnswer(selectedIndex, btn) {
+            if (!canAnswer) return;
+            canAnswer = false;
+
+            const correctIndex = questions[currentQuestionIndex].correct;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            if (selectedIndex === correctIndex) {
+                btn.classList.add('correct');
+                score++;
+                document.getElementById('current-score').innerText = score;
+            } else {
+                btn.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showEndScreen();
+                }
+            }, 1000); // تسريع الانتقال قليلاً في الرياضيات
+        }
+
+        function updateProgress() {
+            const progress = (currentQuestionIndex / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progress}%`;
+        }
+
+        function showEndScreen() {
+            document.getElementById('end-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+            
+            const endEmoji = document.getElementById('end-emoji');
+            const endTitle = document.getElementById('end-title');
+            const endMessage = document.getElementById('end-message');
+
+            if (score >= 45) {
+                endEmoji.innerText = '🥇';
+                endTitle.innerText = "أنت عبقري رياضيات!";
+                endMessage.innerText = "ما شاء الله! ذكاء وسرعة مذهلة.";
+            } else if (score >= 30) {
+                endEmoji.innerText = '🥈';
+                endTitle.innerText = "رائع جداً!";
+                endMessage.innerText = "أنت متفوق في الحساب، استمر.";
+            } else {
+                endEmoji.innerText = '🥉';
+                endTitle.innerText = "محاولة جيدة!";
+                endMessage.innerText = "مارس الجمع والطرح لتصبح بطلاً.";
+            }
+        }
+    </script>
+</body>
+</html>
